@@ -72,7 +72,9 @@ export async function buildPageMetadata({
   return {
     title: titleField,
     description,
-    alternates: { languages },
+    // canonical : l'URL propre de la page dans sa langue (aucune balise canonical auparavant,
+    // 09/12/2026) ; resolue en absolu par metadataBase comme les hreflang.
+    alternates: { canonical: languages[locale] ?? (pagePath === "/" ? `/${locale}` : `/${locale}${pagePath}`), languages },
     // Synced from Payload's plugin-seo meta.noIndex/noFollow (Charles,
     // 2026-07-13) — the admin editor's toggle had no effect on the actual
     // page before this; index/follow default true when unset, matching
@@ -83,6 +85,7 @@ export async function buildPageMetadata({
       description,
       images: image ? [{ url: image }] : undefined,
       siteName: config.siteName,
+      url: languages[locale] ?? undefined,
       locale,
     },
     twitter: {

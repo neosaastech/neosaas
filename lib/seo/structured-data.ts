@@ -17,7 +17,7 @@ export function buildOrganizationJsonLd({ siteName, baseUrl, logo }: SiteIdentit
     "@type": "Organization",
     name: siteName,
     url: baseUrl,
-    ...(logo ? { logo: absolutize(logo, baseUrl) } : {}),
+    ...(logo && absolutize(logo, baseUrl) ? { logo: absolutize(logo, baseUrl) } : {}),
   }
 }
 
@@ -123,5 +123,7 @@ function toIso(value: Date | string): string {
 
 function absolutize(url: string, baseUrl: string): string {
   if (/^https?:\/\//i.test(url)) return url
+  // Une data: URI n'est pas une URL publiable : la prefixer donnait "https://site/data:image/..." (09/12/2026).
+  if (/^data:/i.test(url)) return ""
   return `${baseUrl.replace(/\/$/, "")}${url.startsWith("/") ? "" : "/"}${url}`
 }

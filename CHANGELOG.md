@@ -1,3 +1,9 @@
+## [1.32.1](https://github.com/neosaastech/Neosaas-app/compare/v1.32.0...v1.32.1) (2026-12-09)
+
+### Bug Fixes
+
+* **seo:** icône du site explorable, URL du site réelle, plus de neosaas.com par défaut ([8796169](https://github.com/neosaastech/Neosaas-app/commit/87961692508ea1c57bc8d4079fc24764820565e8))
+
 ## [1.32.0](https://github.com/neosaastech/Neosaas-app/compare/v1.31.1...v1.32.0) (2026-11-17)
 
 ### Features

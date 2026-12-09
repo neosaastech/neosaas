@@ -18,12 +18,14 @@ import { generateThemeCSS } from "@/lib/theme/generate-css"
 import { getGoogleFontsLinkHref } from "@/lib/theme/font-source"
 import { JsonLd } from "@/components/seo/json-ld"
 import { buildOrganizationJsonLd, buildWebSiteJsonLd } from "@/lib/seo/structured-data"
+import { resolveSiteBaseUrl, siteIconPath } from "@/lib/seo/site-identity"
 import { PlatformConfigProvider } from "@/contexts/platform-config-context"
 
 export async function generateMetadata() {
   try {
     const config = await getPlatformConfig()
     const seo = config.seoSettings || {}
+    const baseUrl = await resolveSiteBaseUrl(seo.baseUrl)
 
     return {
       title: {
@@ -31,16 +33,17 @@ export async function generateMetadata() {
         template: seo.titleTemplate || `%s | ${config.siteName}`,
       },
       description: seo.description || `${config.siteName} provides all the tools you need to build, launch, and scale your SaaS business.`,
-      generator: 'v0.app',
-      icons: config.logo ? [{ rel: "icon", url: config.logo }] : [{ rel: "icon", url: "/favicon.ico" }],
+      // Icone a URL explorable (route app/favicon.ico) : une data: URI n'est pas reprise par les
+      // moteurs, qui affichaient alors le /favicon.ico statique du socle dans la SERP (09/12/2026).
+      icons: { icon: siteIconPath(config.logo), apple: siteIconPath(config.logo) },
       // Without this, relative OG image URLs resolve against localhost in
       // some contexts instead of the real domain — never set before now.
-      metadataBase: seo.baseUrl ? new URL(seo.baseUrl) : undefined,
+      metadataBase: baseUrl ? new URL(baseUrl) : undefined,
       openGraph: {
         title: seo.ogTitle || config.siteName,
         description: seo.ogDescription || seo.description,
         images: seo.ogImage ? [{ url: seo.ogImage }] : undefined,
-        url: seo.baseUrl,
+        url: baseUrl || undefined,
         siteName: config.siteName,
       },
       twitter: {
@@ -58,7 +61,6 @@ export async function generateMetadata() {
         template: '%s | NeoSaaS',
       },
       description: 'NeoSaaS provides all the tools you need to build, launch, and scale your SaaS business.',
-      generator: 'v0.app',
     }
   }
 }
@@ -75,7 +77,10 @@ export default async function RootLayout({
   // sits above the [locale] route so it can't read params.locale directly.
   const locale = (await headers()).get("x-locale") || "fr"
   const seo = config.seoSettings || {}
-  const identity = { siteName: config.siteName, baseUrl: seo.baseUrl || "", logo: config.logo }
+  // Logo du JSON-LD : URL absolue de l'icone servie, jamais la data: URI stockee (qui donnait
+  // "https://site/data:image/..."), 09/12/2026.
+  const baseUrl = await resolveSiteBaseUrl(seo.baseUrl)
+  const identity = { siteName: config.siteName, baseUrl, logo: config.logo ? siteIconPath(config.logo) : null }
 
   return (
     <html lang={locale} suppressHydrationWarning className={`${GeistSans.variable} ${themeFontVariables}`}>

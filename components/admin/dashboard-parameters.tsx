@@ -54,11 +54,14 @@ export function DashboardParameters() {
   const [adminFooterCopyright, setAdminFooterCopyright] = useState("")
 
   const [seoSettings, setSeoSettings] = useState({
-    titleTemplate: "%s | NeoSaaS",
-    baseUrl: "https://neosaas.com",
+    // Valeurs vides par defaut (09/12/2026) : ces valeurs d'exemple etaient enregistrees telles quelles
+    // au premier enregistrement des Parametres, et une instance cliente se declarait https://neosaas.com
+    // dans ses donnees structurees et ses hreflang. Les exemples restent en placeholder.
+    titleTemplate: "",
+    baseUrl: "",
     description: "",
-    ogTitle: "NeoSaaS - Modern Admin Dashboard",
-    ogDescription: "The ultimate solution for your SaaS application.",
+    ogTitle: "",
+    ogDescription: "",
     ogImage: "",
   })
 
@@ -495,7 +498,7 @@ export function DashboardParameters() {
                     <Input
                       value={seoSettings.baseUrl}
                       onChange={(e) => setSeoSettings({...seoSettings, baseUrl: e.target.value})}
-                      placeholder="https://neosaas.com"
+                      placeholder="https://www.example.com"
                     />
                   </div>
                 </div>
